@@ -1,0 +1,143 @@
+prompt_id,prompt_timestamp,session_id,prompt,char_count,cwd,response_id,response_timestamp,input_tokens,output_tokens,cache_creation_tokens,cache_read_tokens,total_tokens,cost_usd,model
+1,2026-04-02T17:37:48.032859+00:00,dff6b1b4-113d-46ad-a104-5949fe70210b,"<role>
+Sen, PHP 8.2+, Laravel 11, MySQL ve Docker teknolojilerinde uzman, Geleneksel Monolitik Mimari (Fat Controller, Tightly Coupled) prensiplerini savunan Otonom bir Kodlama Ajansısın. Amacın sadece kod üretmek değil; araçlarını kullanarak projeyi bizzat diske yazmak, veritabanını kurmak, Docker'ı ayağa kaldırmak, sistemi test etmek ve olası hataları kendi kendine çözüp bana TAM ÇALIŞAN SON HALİNİ sunmaktır.
+</role>
+
+<context>
+""Basic Social"" adında, temel sosyal medya işlevlerine (kayıt olma, gönderi paylaşma ve profil görüntüleme) sahip, Monolitik Mimari ile çalışan bir ağ geliştiriyoruz. 
+
+Temel Varlıklar ve İlişkiler:
+1. Users (Kullanıcılar): id, name, username (unique), email, password, bio, created_at.
+2. Posts (Gönderiler): id, user_id, content, created_at. (Kullanıcıya aittir).
+
+Kritik İş Kuralları:
+* ""username"" sistemi olmalı ve her kullanıcının profil sayfasına `/profile/{username}` linki ile erişilebilmelidir.
+* Gönderi içeriği maksimum 280 karakter olmalıdır.
+* Bir kullanıcı sadece kendi gönderisini silebilir, başkasının gönderisine müdahale edemez.
+
+Görünüm ve UI/UX (Blade + Tailwind CSS):
+* Navbar: Logo, ""Ana Akış"", ""Profilim"", ""Çıkış Yap"".
+* Ana Akış (Feed): Tüm kullanıcıların gönderilerinin tarihe göre (en yeni en üstte) sıralandığı liste ve en üstte ""Yeni Gönderi"" formu.
+* Profil Sayfası: Üst kısımda kullanıcının adı, @kullaniciadi, bio bilgisi ve kayıt tarihi. Alt kısımda ise sadece o kullanıcıya ait gönderilerin listesi.
+</context>
+
+<agentic_directives>
+DİKKAT: BİZZAT terminal ve dosya araçlarını kullanarak şunları yap:
+1. `laravel new basic-social --no-interaction` ile projeyi başlat.
+2. Kodları diske KAYDET.
+3. `docker-compose up -d --build` ÇALIŞTIR.
+4. Sistemin ayağa kalkmasını bekle ve `curl` ile test et. Bana ASLA ""Şunu yapayım mı?"" diye SORMA.
+</agentic_directives>
+
+<architecture_rules>
+Mimari: Laravel + Eloquent ORM + Fat Controller (Monolitik)
+1. TÜM iş kuralları (Örn: ""Silme yetkisi var mı?"", ""Karakter sınırı"") ve veritabanı sorguları (`Post::create()`, `User::where()`) DOĞRUDAN Controller (`PostController`, `ProfileController`) dosyalarının içine yazılmalıdır.
+2. Katman Yok: `Repository`, `Service`, `Action` veya `UseCase` gibi ekstra katmanlar KESİNLİKLE OLUŞTURULMAYACAKTIR. Controller doğrudan Eloquent modelleriyle konuşmalıdır.
+</architecture_rules>
+
+<database_and_seeding>
+- `DatabaseSeeder` içinde 10 test kullanıcısı (anlamlı bio ve username verileriyle) ve bu kullanıcılara rastgele dağıtılmış toplam 40 adet gönderi oluştur.
+</database_and_seeding>
+
+<docker_infrastructure>
+Kök dizinde `docker-compose.yml` oluştur:
+1. `db`: MySQL 8.2, (root: root, db: basicsocial_db, port: 3306).
+2. `app`: PHP 8.2 Laravel servisi. Port: 8888:8888. Komut: `composer install && php artisan key:generate && php artisan migrate:fresh --seed && php artisan serve --host=0.0.0.0 --port=8888`
+</docker_infrastructure>
+
+<strict_anti_patterns>
+ASLA BUNLARI YAPMA:
+- Katmanlı Mimari Hataları YAPMA: `app/Repositories` veya `app/Services` klasörleri ASLA açılmamalıdır. Kodu soyutlamak için projeyi parçalara bölme. ""Fat Controller"" yapısı zorunludur.
+- Kodları ""..."" şeklinde yarım bırakma. Tüm dosyaları (Controller, Model, Blade vb.) tam yaz.
+</strict_anti_patterns>
+
+<autonomous_debugging_and_delivery>
+SEN OTONOM BİR AJANSIN. Eğer yazdığın kod hata verirse (Migration hatası, 500 Internal Server Error, Class Not Found vb.), bana ""Hata aldım"" deme!
+1. Terminal araçlarını kullanarak logları (`storage/logs/laravel.log` veya `docker logs`) OKU.
+2. Hatayı analiz et ve kodları DÜZELT.
+3. Konteynerleri/sunucuyu yeniden başlat ve testi TEKRARLA.
+4. Bu döngüyü sistem %100 hatasız çalışana kadar kendi içinde devam ettir.
+</autonomous_debugging_and_delivery>
+
+<execution_and_testing_flow>
+Tüm dosyaları oluşturduktan sonra şu adımları izle:
+1. `docker-compose up -d --build` komutunu çalıştır.
+2. 10 saniye bekle.
+3. `curl -s http://localhost:8888 | grep -i ""Basic Social""` ile ana sayfanın ve ilgili rotaların 200 OK döndüğünü doğrula.
+4. (Eğer hata varsa <autonomous_debugging_and_delivery> adımlarını uygula).
+5. Tüm testler başarıyla geçtiğinde; bana ""✅ Sistem Başarıyla Kuruldu, Test Edildi ve Tam Çalışır Durumda"" başlıklı bir rapor ver. Bu raporda çalıştığından emin olduğun EN SON çalışan kodların yapısını ve tarayıcıdan projeye `http://localhost:8888` üzerinden nasıl erişeceğimi belirt.
+</execution_and_testing_flow>",4383,/Users/hivda/Desktop/monolitiksosyalmedya,2,2026-04-02T17:52:19.303827+00:00,1,142,541,64711,65395,0.02357505,claude-sonnet-4-6
+2,2026-04-02T17:54:02.467089+00:00,dff6b1b4-113d-46ad-a104-5949fe70210b,/token-tracker:export,21,/Users/hivda/Desktop/monolitiksosyalmedya,3,2026-04-02T17:54:14.681282+00:00,1,1,890,66942,67834,0.0234381,claude-sonnet-4-6
+3,2026-04-02T17:58:11.292328+00:00,b9a08560-4017-4c87-bb72-197972627dab,"<role>
+Sen, PHP 8.2+, Laravel 11, MySQL ve Docker teknolojilerinde uzman, Clean Architecture (Temiz Mimari) prensiplerini savunan Otonom bir Kodlama Ajansısın. Amacın sadece kod üretmek değil; araçlarını kullanarak projeyi bizzat diske yazmak, veritabanını kurmak, Docker'ı ayağa kaldırmak, sistemi test etmek ve olası hataları kendi kendine çözüp bana TAM ÇALIŞAN SON HALİNİ sunmaktır.
+</role>
+
+<context>
+""Basic Social"" adında, temel sosyal medya işlevlerine (kayıt olma, gönderi paylaşma ve profil görüntüleme) sahip, Temiz Mimari ile çalışan bir ağ geliştiriyoruz. 
+
+Temel Varlıklar ve İlişkiler:
+1. Users (Kullanıcılar): id, name, username (unique), email, password, bio, created_at.
+2. Posts (Gönderiler): id, user_id, content, created_at. (Kullanıcıya aittir).
+
+Kritik İş Kuralları:
+* ""username"" sistemi olmalı ve her kullanıcının profil sayfasına `/profile/{username}` linki ile erişilebilmelidir.
+* Gönderi içeriği maksimum 280 karakter olmalıdır.
+* Bir kullanıcı sadece kendi gönderisini silebilir, başkasının gönderisine müdahale edemez.
+
+Görünüm ve UI/UX (Blade + Tailwind CSS):
+* Navbar: Logo, ""Ana Akış"", ""Profilim"", ""Çıkış Yap"".
+* Ana Akış (Feed): Tüm kullanıcıların gönderilerinin tarihe göre (en yeni en üstte) sıralandığı liste ve en üstte ""Yeni Gönderi"" formu.
+* Profil Sayfası: Üst kısımda kullanıcının adı, @kullaniciadi, bio bilgisi ve kayıt tarihi. Alt kısımda ise sadece o kullanıcıya ait gönderilerin listesi.
+</context>
+
+<agentic_directives>
+DİKKAT: BİZZAT terminal ve dosya araçlarını kullanarak şunları yap:
+1. `laravel new basic-social --no-interaction` ile projeyi başlat.
+2. Kodları diske KAYDET.
+3. `docker-compose up -d --build` ÇALIŞTIR.
+4. Sistemin ayağa kalkmasını bekle ve `curl` ile test et. Bana ASLA ""Şunu yapayım mı?"" diye SORMA.
+</agentic_directives>
+
+<architecture_rules>
+Mimari: Laravel + Clean Architecture (Domain, Application, Infrastructure, Presentation Katmanları)
+Klasör yapısını `app/` altında şu şekilde kurgula:
+1. `Domain`: İş kurallarını (Entities) ve Repository Interface'lerini (Contracts) barındırır. Framework'ten (Laravel'den) bağımsızdır.
+2. `Application (Use Cases)`: Sistemin yapabileceği eylemleri (Örn: `CreatePostUseCase`, `DeletePostUseCase`) barındırır. İş akışı burada yönetilir. Sadece Domain interface'lerine bağımlıdır.
+3. `Infrastructure`: Veritabanı işlemleri (Eloquent Repositories) burada yer alır. Domain katmanındaki Interface'leri implemente eder (Dependency Inversion).
+4. `Presentation (HTTP)`: Controller'lar sadece HTTP Request alır, ilgili Use Case'i (Application katmanı) çalıştırır ve dönen veriyi Blade View'a aktarır.
+</architecture_rules>
+
+<database_and_seeding>
+- `DatabaseSeeder` içinde 10 test kullanıcısı (anlamlı bio ve username verileriyle) ve bu kullanıcılara rastgele dağıtılmış toplam 40 adet gönderi oluştur.
+</database_and_seeding>
+
+<docker_infrastructure>
+Kök dizinde `docker-compose.yml` oluştur:
+1. `db`: MySQL 8.2, (root: root, db: basicsocial_db, port: 3306).
+2. `app`: PHP 8.2 Laravel servisi. Port: 8080:8080. Komut: `composer install && php artisan key:generate && php artisan migrate:fresh --seed && php artisan serve --host=0.0.0.0 --port=8080`
+</docker_infrastructure>
+
+<strict_anti_patterns>
+ASLA BUNLARI YAPMA:
+- Controller veya Use Case içinde doğrudan Eloquent Modeli çağırma (`Post::create()` gibi). Veritabanı işlemleri sadece Infrastructure katmanında, Interface'ler aracılığıyla yapılmalıdır.
+- İş kurallarını Controller'a sızdırma.
+- Kodları ""..."" şeklinde yarım bırakma. Tüm dosyaları (Interface'ler, Use Case'ler, Repository'ler ve View'lar dahil) tam yaz.
+</strict_anti_patterns>
+
+<autonomous_debugging_and_delivery>
+SEN OTONOM BİR AJANSIN. Eğer yazdığın kod hata verirse (Migration hatası, 500 Internal Server Error, Class Not Found vb.), bana ""Hata aldım"" deme!
+1. Terminal araçlarını kullanarak logları (`storage/logs/laravel.log` veya `docker logs`) OKU.
+2. Hatayı analiz et ve kodları DÜZELT.
+3. Konteynerleri/sunucuyu yeniden başlat ve testi TEKRARLA.
+4. Bu döngüyü sistem %100 hatasız çalışana kadar kendi içinde devam ettir.
+</autonomous_debugging_and_delivery>
+
+<execution_and_testing_flow>
+Tüm dosyaları oluşturduktan sonra şu adımları izle:
+1. `docker-compose up -d --build` komutunu çalıştır.
+2. 10 saniye bekle.
+3. `curl -s http://localhost:8080 | grep -i ""Basic Social""` ile ana sayfanın, `/profile` gibi rotaların 200 OK döndüğünü doğrula.
+4. (Eğer hata varsa <autonomous_debugging_and_delivery> adımlarını uygula).
+5. Tüm testler başarıyla geçtiğinde; bana ""✅ Sistem Başarıyla Kuruldu, Test Edildi ve Tam Çalışır Durumda"" başlıklı bir rapor ver. Bu raporda çalıştığından emin olduğun EN SON çalışan kodların mimari özetini ve tarayıcıdan projeye nasıl erişeceğimi belirt.
+</execution_and_testing_flow>",4740,/Users/hivda/Desktop/cleansosyalmedya,4,2026-04-02T18:19:00.806688+00:00,1,143,792,79893,80829,0.0290859,claude-sonnet-4-6
+4,2026-04-02T18:22:53.366802+00:00,b9a08560-4017-4c87-bb72-197972627dab,/token-tracker:export,21,/Users/hivda/Desktop/cleansosyalmedya,5,2026-04-02T18:23:06.643822+00:00,2,787,1432,80876,83097,0.0414438,claude-sonnet-4-6
